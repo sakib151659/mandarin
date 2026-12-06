@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandarin in 30 Days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Serif+SC:wght@500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient teacher's practice workbook; warm, clear, never cluttered.
+   IDEA: the Chinese exercise book with red 田字格 (field-grid) squares.
+   PICTURE: four big tone cards drawing each pitch contour on a 5-level grid, tap to hear.
+   COLOUR and TYPE: white paper, ink black, cinnabar red; Noto Serif SC for characters, Figtree for Latin.
+   LAYOUT: header + tone cards, sounds reference, then a 30-day picker showing one day at a time. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141211);--ink:light-dark(#1b1918,#f1ede7);--mut:light-dark(#625c57,#a9a29a);--red:light-dark(#c8231b,#ff6a5c);--redbg:light-dark(#fbeceb,#2b1715);--line:light-dark(#ecdcda,#3a2a28);--card:light-dark(#fff,#1c1918);--jade:light-dark(#0d6e5c,#5fd0b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hz{font-family:"Noto Serif SC","Songti SC",serif}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mut);max-width:68ch;margin:0 0 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding-bottom:0}
+.top .wrap{display:grid;gap:8px}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;text-wrap:balance}
+.top h1 span{font-family:"Ma Shan Zheng",serif;font-weight:400;margin-right:.25em}
+.top p{margin:0;max-width:62ch;color:#ffe9e6}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 22px}
+.seg{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;padding:0 16px;min-height:40px;border-radius:999px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+.status{font-size:14px;color:#ffe9e6}
+.status b{color:#fff}
+.tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:-56px}
+.tone{background:var(--card);color:var(--ink);border:0;border-radius:16px;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(60,10,5,.18);display:grid;gap:6px;transition:transform .15s}
+.tone:hover,.tone:focus-visible{transform:translateY(-3px)}
+.tone:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tone svg{width:100%;height:110px;display:block;background:var(--redbg);border-radius:10px}
+.tone .big{font-size:40px;line-height:1;display:flex;align-items:baseline;gap:10px}
+.tone .big small{font:600 22px Figtree,sans-serif;color:var(--red)}
+.tone .k{font-weight:800}.tone .d{font-size:14px;color:var(--mut)}
+@media(max-width:800px){.tones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.tone .big{font-size:32px}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <h1><span lang="zh">中文</span>Mandarin in 30 days</h1>
+  <p>A crash course from zero: sounds first, then everyday phrases, about 25 minutes a day. Tap any Chinese word to hear it. Start slow, then switch to normal speed.</p>
+  <div class="bar">
+   <div class="seg" role="group" aria-label="Speech speed">
+    <button id="spSlow" aria-pressed="true">Slow</button><button id="spNorm" aria-pressed="false">Normal</button>
+   </div>
+   <span class="status" id="vstat">Loading audio…</span>
+  </div>
+  <div class="tones" id="tones"></div>
+ </div>
+</header>
+
+<style>
+.snd{padding-top:96px}
+.howto{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 40px;padding:0;list-style:none;counter-reset:s}
+.howto li{border-top:3px solid var(--red);padding-top:8px;font-size:15px}
+.howto b{display:block}
+@media(max-width:800px){.howto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h3{font-size:20px;margin:28px 0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.l{font-weight:800;font-size:20px;color:var(--red);white-space:nowrap}
+.pb{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:4px 12px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pb:hover{border-color:var(--red)}.pb:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.pb .hz{font-size:20px}.pb i{font-style:normal;color:var(--mut);font-size:14px}
+.pb::before{content:"";width:0;height:0;border-left:9px solid var(--red);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.gt{font-size:13px;color:var(--mut);margin-left:6px;display:none}
+.novoice .gt{display:inline}
+.finals{display:flex;flex-wrap:wrap;gap:8px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rule{background:var(--redbg);border-radius:12px;padding:14px 16px}
+.rule p{margin:4px 0 10px;font-size:15px}
+@media(max-width:700px){.rules{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band snd" id="sounds">
+ <div class="wrap">
+  <h2>Your 25-minute daily routine</h2>
+  <ol class="howto">
+   <li><b>1 · Listen</b>Play the day at slow speed twice, eyes on the pinyin.</li>
+   <li><b>2 · Shadow</b>Play each word and repeat it out loud straight away.</li>
+   <li><b>3 · Speed up</b>Switch to normal speed and shadow the sentences.</li>
+   <li><b>4 · Practise</b>Do the day's task. Record yourself on your phone.</li>
+   <li><b>5 · Review</b>Replay yesterday's words before you mark today done.</li>
+  </ol>
+
+  <h2>Sounds of Mandarin</h2>
+  <p class="lead">Every syllable is an initial (consonant) + a final (vowel part) + a tone. Pinyin is the Latin spelling. Some letters don't sound like English, so learn those first. The Bengali comparisons are approximate.</p>
+
+  <h3>Initials (consonants)</h3>
+  <div class="scroll"><table class="stack" id="initT"><thead><tr><th>Letter</th><th>Hear it</th><th>How to say it</th></tr></thead><tbody></tbody></table></div>
+
+  <h3>Finals (vowel sounds): tap to hear</h3>
+  <div class="finals" id="finals"></div>
+
+  <h3>Tone changes to know</h3>
+  <div class="rules" id="rules"></div>
+ </div>
+</section>
+
+<style>
+.course{background:var(--redbg)}
+.picker{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.wk{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.chip{width:46px;height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;position:relative;
+ background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:1px 100%,100% 1px;background-position:center;background-repeat:no-repeat}
+.chip[aria-current=true]{border:2px solid var(--red);color:var(--red)}
+.chip.done{background:var(--red);color:#fff;border-color:var(--red)}
+.chip:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.prog{display:flex;align-items:center;gap:12px;margin:6px 0 24px;font-size:15px}
+.pbar{flex:1;max-width:320px;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.pbar div{height:100%;background:var(--red);width:0;transition:width .3s}
+.day{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,36px);box-shadow:0 6px 24px rgba(60,10,5,.08)}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.dh .n{color:var(--red);font-weight:800;font-size:15px}
+.dh h2{margin:2px 0 6px}
+.dh p{margin:0;color:var(--mut);max-width:62ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--red);color:#fff}
+.btn.o{background:none;border:2px solid var(--red);color:var(--red)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:22px 0}
+.w{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;min-height:72px}
+.w:hover{border-color:var(--red)}.w:focus-visible{outline:3px solid var(--red)}
+.w .hz{grid-row:span 2;font-size:28px;line-height:1.1;min-width:1.3em}
+.w .py{font-weight:700;color:var(--red)}.w .en{font-size:14px;color:var(--mut)}
+.w.on,.sen.on{background:var(--redbg);border-color:var(--red)}
+.sens{display:grid;gap:8px}
+.sen{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;background:var(--card);padding:10px 14px;text-align:left;display:grid;gap:2px}
+.sen .hz{font-size:22px}.sen .py{color:var(--red);font-weight:600}.sen .en{color:var(--mut);font-size:15px}
+.task{margin-top:22px;background:var(--redbg);border-radius:12px;padding:14px 16px}
+.task b{color:var(--red)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.foot{font-size:14px;color:var(--mut);margin-top:30px;max-width:70ch}
+</style>
+<section class="band course" id="course">
+ <div class="wrap">
+  <h2>The 30-day plan</h2>
+  <p class="lead">Week 1: sounds and numbers. Week 2: introducing yourself, family, time, food. Week 3: getting around. Week 4: real conversations. Days you tick off are saved in this browser.</p>
+  <div id="picker"></div>
+  <div class="prog"><div class="pbar"><div id="pfill"></div></div><span id="ptxt">0 of 30 days done</span></div>
+  <article class="day" id="day" aria-live="polite"></article>
+  <p class="foot">Audio is recorded into this page (a Mandarin text-to-speech voice), so it works in any browser. Check your device volume. Slow speed is a separate slower recording, not a sped-down copy. Free tools for after the 30 days: the Pleco dictionary app, and HSK 1–2 word lists.</p>
+ </div>
+</section>
+
+<script>
+{
+const TONES=[["妈","mā","1st tone","High and flat, like holding a note","M10 20 L190 20"],["麻","má","2nd tone","Rising, like asking “huh?”","M10 60 L190 20"],["马","mǎ","3rd tone","Low dip, then up a little","M10 50 Q80 100 110 95 T190 40"],["骂","mà","4th tone","Sharp fall, like a firm “No!”","M10 20 L190 95"]];
+const INIT=[["b","八","bā","Like প, with no puff of air (not ব)."],["p","怕","pà","Like ফ said as “ph” with a puff of air, not “f”."],["m · f · n · l","马 飞 你 来","mǎ fēi nǐ lái","Same as English."],["d","大","dà","Like ত, no puff."],["t","他","tā","Like থ, with a puff."],["g","哥","gē","Like ক, no puff (not গ)."],["k","口","kǒu","Like খ, with a puff."],["h","好","hǎo","Rougher than English h, from the back of the throat."],["j","鸡","jī","Like চ, with the tongue flat behind the lower teeth."],["q","七","qī","Like ছ (a breathy চ), tongue flat. Not English q."],["x","西","xī","Like শ said while smiling, tongue flat."],["z","字","zì","Like “ds” in “kids”."],["c","菜","cài","Like “ts” in “cats” plus a puff. Not English c."],["s","四","sì","Like স / English s."],["zh","中","zhōng","Like “j” in “judge” but unvoiced, tongue tip curled back."],["ch","茶","chá","Like zh plus a puff of air."],["sh","是","shì","English “sh” with the tongue curled back."],["r","热","rè","Between English “r” and the “s” in “pleasure”."]];
+const FIN=[["八","bā","a · ah"],["我","wǒ","o · aw"],["饿","è","e · uh (back of mouth)"],["一","yī","i · ee"],["四","sì","i after z c s: buzz"],["是","shì","i after zh ch sh r: buzz"],["五","wǔ","u · oo"],["鱼","yú","ü · ee with round lips"],["爱","ài","ai · eye"],["给","gěi","ei · ay"],["好","hǎo","ao · ow"],["口","kǒu","ou · oh"],["安","ān","an"],["忙","máng","ang"],["很","hěn","en"],["冷","lěng","eng"],["新","xīn","in"],["听","tīng","ing"],["红","hóng","ong"],["二","èr","er"]];
+const RULES=[["Two 3rd tones in a row","The first one becomes a 2nd (rising) tone. The spelling stays the same.","你好|ní hǎo","很好|hén hǎo"],["不 bù before a 4th tone","不 becomes bú.","不是|bú shì","不要|bú yào"],["一 yī changes too","Before a 4th tone it is yí. Before tones 1, 2 or 3 it is yì. Alone or when counting, it stays yī.","一个|yí ge","一千|yìqiān"],["The “half” 3rd tone","Before any other tone, a 3rd tone stays low and doesn't rise. This is how it sounds most of the time.","我们|wǒmen","很忙|hěn máng"]];
+const D=[
+["The four tones","Hear and copy the 4 tones and the light neutral tone. A different tone means a different word.",["妈|mā|mother (1st)","麻|má|hemp (2nd)","马|mǎ|horse (3rd)","骂|mà|to scold (4th)","吗|ma|question word (neutral)","八|bā|eight","拔|bá|to pull out","把|bǎ|to hold","爸|bà|dad"],["妈妈骂马吗？|Māma mà mǎ ma?|Is mum scolding the horse?"],"Say mā má mǎ mà 10 times while drawing the tone in the air with your hand. Record yourself and compare with the audio."],
+["Easy consonants","b p m f d t n l g k h: the sounds closest to English and Bengali.",["爸爸|bàba|dad","怕|pà|afraid","飞|fēi|to fly","大|dà|big","他|tā|he","你|nǐ|you","来|lái|to come","哥哥|gēge|older brother","口|kǒu|mouth","好|hǎo|good"],["你好！|Nǐ hǎo!|Hello!","他来。|Tā lái.|He's coming.","哥哥很大。|Gēge hěn dà.|Big brother is big."],"Hold a sheet of paper in front of your mouth. p, t and k should make it move. b, d and g should not."],
+["Hard consonants","j q x · z c s · zh ch sh r. These need the most practice.",["鸡|jī|chicken","七|qī|seven","西|xī|west","字|zì|character","菜|cài|dish","四|sì|four","十|shí|ten","中|zhōng|middle","茶|chá|tea","是|shì|to be","热|rè|hot"],["四是四，十是十。|Sì shì sì, shí shì shí.|Four is four, ten is ten.","中国茶|Zhōngguó chá|Chinese tea"],"Slowly alternate sì, shì and xī. Keep your tongue tip down for x, flat for s, and curled back for sh."],
+["Vowels and ü","Finals, including ü and the difference between -n and -ng.",["绿|lǜ|green","路|lù|road","女|nǚ|woman","鱼|yú|fish","去|qù|to go","安|ān|peaceful","忙|máng|busy","很|hěn|very","冷|lěng|cold","二|èr|two"],["女人去买鱼。|Nǚrén qù mǎi yú.|The woman goes to buy fish.","我很忙。|Wǒ hěn máng.|I'm very busy."],"Say “ee”, then round your lips without moving your tongue: that's ü. Contrast lù/lǜ and ān/áng 10 times each."],
+["Greetings","Your first real phrases. Watch the tone change in 你好.",["你好|nǐ hǎo|hello","您好|nín hǎo|hello (polite)","谢谢|xièxie|thank you","不客气|bú kèqi|you're welcome","对不起|duìbuqǐ|sorry","没关系|méi guānxi|it's OK","再见|zàijiàn|goodbye","早上好|zǎoshang hǎo|good morning","晚安|wǎn'ān|good night"],["你好吗？|Nǐ hǎo ma?|How are you?","我很好，谢谢。|Wǒ hěn hǎo, xièxie.|I'm fine, thanks.","对不起！没关系。|Duìbuqǐ! Méi guānxi.|Sorry! No problem."],"Act out three mini-dialogues: meeting, bumping into someone, and saying goodbye."],
+["Numbers 0–10","Counting is the fastest way to drill the tones.",["零|líng|0","一|yī|1","二|èr|2","三|sān|3","四|sì|4","五|wǔ|5","六|liù|6","七|qī|7","八|bā|8","九|jiǔ|9","十|shí|10"],["一二三四五|yī èr sān sì wǔ|one to five","六七八九十|liù qī bā jiǔ shí|six to ten"],"Count everything you see today in Chinese: stairs, cups, cars."],
+["Bigger numbers","11–1000, plus asking “how many”. Review week 1.",["十一|shíyī|11","十五|shíwǔ|15","二十|èrshí|20","三十五|sānshíwǔ|35","九十九|jiǔshíjiǔ|99","一百|yìbǎi|100","一千|yìqiān|1,000","两个|liǎng ge|two (of something)","几|jǐ|how many (small number)","多少|duōshao|how many / how much"],["你的电话号码是多少？|Nǐ de diànhuà hàomǎ shì duōshao?|What's your phone number?","我二十八岁。|Wǒ èrshíbā suì.|I'm 28 years old."],"Say your phone number digit by digit (in phone numbers 1 is often said yāo). Then replay days 1–6 at normal speed."],
+["I, you, he + 是","Pronouns and the verb “to be”.",["我|wǒ|I, me","你|nǐ|you","他|tā|he","她|tā|she","我们|wǒmen|we","你们|nǐmen|you (plural)","他们|tāmen|they","是|shì|to be","不是|bú shì|is not","学生|xuésheng|student","老师|lǎoshī|teacher"],["我是学生。|Wǒ shì xuésheng.|I am a student.","他不是老师。|Tā bú shì lǎoshī.|He is not a teacher.","你是老师吗？|Nǐ shì lǎoshī ma?|Are you a teacher?"],"Make 5 sentences using 是 / 不是 / 吗 about people you know."],
+["Introduce yourself","Name, nationality, nice to meet you.",["叫|jiào|to be called","名字|míngzi|name","什么|shénme|what","哪国人|nǎ guó rén|which nationality","孟加拉|Mèngjiālā|Bangladesh","中国|Zhōngguó|China","认识|rènshi|to know (a person)","高兴|gāoxìng|happy"],["你叫什么名字？|Nǐ jiào shénme míngzi?|What's your name?","我叫Sakib。|Wǒ jiào Sakib.|My name is Sakib.","我是孟加拉人。|Wǒ shì Mèngjiālā rén.|I'm Bangladeshi.","认识你很高兴。|Rènshi nǐ hěn gāoxìng.|Nice to meet you."],"Record a 20-second self-introduction and play it back. Fix one tone and record it again."],
+["Family","有 (to have) and family words.",["家|jiā|home, family","爸爸|bàba|dad","妈妈|māma|mum","哥哥|gēge|older brother","姐姐|jiějie|older sister","弟弟|dìdi|younger brother","妹妹|mèimei|younger sister","有|yǒu|to have","没有|méiyǒu|not have","口|kǒu|(counts family members)"],["你家有几口人？|Nǐ jiā yǒu jǐ kǒu rén?|How many people are in your family?","我家有四口人。|Wǒ jiā yǒu sì kǒu rén.|There are four people in my family.","我没有妹妹。|Wǒ méiyǒu mèimei.|I don't have a younger sister."],"Describe your real family in 3–4 sentences."],
+["Asking questions","The question words you'll use every day.",["吗|ma|yes/no question","什么|shénme|what","谁|shéi|who","哪儿|nǎr|where","怎么|zěnme|how","为什么|wèishénme|why","呢|ne|and you? / what about…","这|zhè|this","那|nà|that"],["这是什么？|Zhè shì shénme?|What is this?","你去哪儿？|Nǐ qù nǎr?|Where are you going?","他是谁？|Tā shì shéi?|Who is he?","我很好，你呢？|Wǒ hěn hǎo, nǐ ne?|I'm fine, and you?"],"Point at 5 things and ask 这是什么？ Answer yourself if you know the word."],
+["Telling the time","Hours, minutes, today and tomorrow.",["现在|xiànzài|now","点|diǎn|o'clock","分|fēn|minute","半|bàn|half","几点|jǐ diǎn|what time","今天|jīntiān|today","明天|míngtiān|tomorrow","昨天|zuótiān|yesterday","早上|zǎoshang|morning","晚上|wǎnshang|evening"],["现在几点？|Xiànzài jǐ diǎn?|What time is it?","三点半。|Sān diǎn bàn.|Half past three.","我明天早上九点上班。|Wǒ míngtiān zǎoshang jiǔ diǎn shàngbān.|I start work at 9 tomorrow morning."],"Each time you check the clock today, say the time in Chinese."],
+["Days and dates","Weekdays, months, birthdays.",["星期一|xīngqīyī|Monday","星期五|xīngqīwǔ|Friday","星期天|xīngqītiān|Sunday","月|yuè|month","号|hào|day of the month","年|nián|year","生日|shēngrì|birthday","周末|zhōumò|weekend"],["今天星期几？|Jīntiān xīngqī jǐ?|What day is it today?","今天十二月六号。|Jīntiān shí'èr yuè liù hào.|Today is December 6th.","你的生日是几月几号？|Nǐ de shēngrì shì jǐ yuè jǐ hào?|When is your birthday?"],"Say the dates of 5 birthdays in your family. Monday to Saturday is just 星期 plus 1–6."],
+["Food and drink","Eating, drinking, wanting. Review week 2.",["吃|chī|to eat","喝|hē|to drink","饭|fàn|meal, rice","米饭|mǐfàn|cooked rice","水|shuǐ|water","茶|chá|tea","咖啡|kāfēi|coffee","鸡肉|jīròu|chicken (meat)","想|xiǎng|would like","要|yào|to want"],["我想喝茶。|Wǒ xiǎng hē chá.|I'd like some tea.","你吃饭了吗？|Nǐ chī fàn le ma?|Have you eaten? (a common greeting)","我要一个米饭。|Wǒ yào yí ge mǐfàn.|I want a rice."],"Name everything you eat and drink today. Then replay days 8–13."],
+["Shopping","Prices and bargaining.",["买|mǎi|to buy","卖|mài|to sell","钱|qián|money","块|kuài|yuan (spoken)","多少钱|duōshao qián|how much","贵|guì|expensive","便宜|piányi|cheap","太|tài|too","一点儿|yìdiǎnr|a little"],["这个多少钱？|Zhège duōshao qián?|How much is this?","太贵了！|Tài guì le!|Too expensive!","便宜一点儿吧。|Piányi yìdiǎnr ba.|Make it a bit cheaper."],"Note that mǎi (buy) and mài (sell) differ only in tone. Practise them in pairs. Role-play bargaining for 3 items."],
+["Directions","Where things are.",["在|zài|to be at","这儿|zhèr|here","那儿|nàr|there","左|zuǒ|left","右|yòu|right","前|qián|front","后|hòu|back","远|yuǎn|far","近|jìn|near","厕所|cèsuǒ|toilet"],["厕所在哪儿？|Cèsuǒ zài nǎr?|Where is the toilet?","往左走。|Wǎng zuǒ zǒu.|Go left.","很近。|Hěn jìn.|It's very close."],"Describe the way from your home to the nearest shop using 左, 右 and 前."],
+["Transport","Getting around the city.",["坐|zuò|to ride, to sit","开车|kāichē|to drive","地铁|dìtiě|metro","公共汽车|gōnggòng qìchē|bus","出租车|chūzūchē|taxi","飞机|fēijī|plane","机场|jīchǎng|airport","公司|gōngsī|company, office"],["我坐地铁去公司。|Wǒ zuò dìtiě qù gōngsī.|I take the metro to the office.","去机场怎么走？|Qù jīchǎng zěnme zǒu?|How do I get to the airport?"],"Describe how you get to work in one sentence. Say it 5 times at normal speed."],
+["Describing things","Adjectives, which normally come with 很.",["大|dà|big","小|xiǎo|small","多|duō|many","少|shǎo|few","忙|máng|busy","累|lèi|tired","漂亮|piàoliang|beautiful","热|rè|hot","冷|lěng|cold","好吃|hǎochī|tasty"],["我很忙。|Wǒ hěn máng.|I'm busy.","今天很热。|Jīntiān hěn rè.|It's hot today.","这个很好吃！|Zhège hěn hǎochī!|This is delicious!"],"Describe 5 things around you with 很 plus an adjective."],
+["Weather","Talking about the weather.",["天气|tiānqì|weather","下雨|xià yǔ|to rain","晴天|qíngtiān|sunny day","刮风|guā fēng|windy","度|dù|degree","会|huì|will (likely)","怎么样|zěnmeyàng|how is it"],["今天天气怎么样？|Jīntiān tiānqì zěnmeyàng?|How's the weather today?","明天会下雨。|Míngtiān huì xià yǔ.|It will rain tomorrow.","今天二十五度。|Jīntiān èrshíwǔ dù.|It's 25 degrees today."],"Check the forecast and give a 3-sentence weather report in Chinese."],
+["Likes and hobbies","喜欢 + an activity.",["喜欢|xǐhuan|to like","爱好|àihào|hobby","看书|kàn shū|to read","听音乐|tīng yīnyuè|to listen to music","看电影|kàn diànyǐng|to watch films","运动|yùndòng|sport, exercise","踢足球|tī zúqiú|to play football","旅游|lǚyóu|to travel"],["你的爱好是什么？|Nǐ de àihào shì shénme?|What are your hobbies?","我喜欢看电影。|Wǒ xǐhuan kàn diànyǐng.|I like watching films.","我不喜欢运动。|Wǒ bù xǐhuan yùndòng.|I don't like exercise."],"List 3 things you like and 2 you don't."],
+["Measure words","Chinese counts with 一 + measure word + noun. Review week 3.",["个|ge|general (people, things)","杯|bēi|cup of","本|běn|book (volume)","张|zhāng|flat things (tickets, tables)","件|jiàn|clothes, matters","只|zhī|animals","瓶|píng|bottle of"],["一杯咖啡|yì bēi kāfēi|a cup of coffee","两本书|liǎng běn shū|two books","三张票|sān zhāng piào|three tickets","一瓶水|yì píng shuǐ|a bottle of water"],"Count 10 objects using the right measure word. When unsure, 个 is the safe default. Replay days 15–20."],
+["Past: 了 and 过","Finished actions and experiences.",["了|le|(action done)","过|guo|(have ever done)","已经|yǐjīng|already","还没|hái méi|not yet","刚才|gāngcái|just now"],["我吃了。|Wǒ chī le.|I've eaten.","我去过中国。|Wǒ qùguo Zhōngguó.|I've been to China.","他还没来。|Tā hái méi lái.|He hasn't come yet.","我已经买了。|Wǒ yǐjīng mǎi le.|I've already bought it."],"Write 5 things you did yesterday using 了. Read them aloud."],
+["Future and plans","Plans and intentions.",["打算|dǎsuan|to plan to","要|yào|going to","想|xiǎng|want to","下个月|xià ge yuè|next month","明年|míngnián|next year","以后|yǐhòu|later, in future"],["我打算去北京。|Wǒ dǎsuan qù Běijīng.|I'm planning to go to Beijing.","明年我要学中文。|Míngnián wǒ yào xué Zhōngwén.|Next year I'm going to study Chinese.","以后我想去中国工作。|Yǐhòu wǒ xiǎng qù Zhōngguó gōngzuò.|In future I'd like to work in China."],"Tell your plans for the weekend, next month and next year."],
+["Can, able, may","会 / 能 / 可以, plus survival phrases.",["会|huì|can (learned skill)","能|néng|can (able to)","可以|kěyǐ|may, can","说|shuō|to speak","中文|Zhōngwén|Chinese","听不懂|tīng bu dǒng|don't understand (hearing)","慢|màn|slow","再|zài|again"],["我会说一点儿中文。|Wǒ huì shuō yìdiǎnr Zhōngwén.|I speak a little Chinese.","我听不懂。|Wǒ tīng bu dǒng.|I don't understand.","请再说一遍。|Qǐng zài shuō yí biàn.|Please say it again.","请说慢一点儿。|Qǐng shuō màn yìdiǎnr.|Please speak more slowly."],"Learn the last three sentences by heart. They are your lifeline in any conversation."],
+["At a restaurant","Ordering food and paying.",["服务员|fúwùyuán|waiter","菜单|càidān|menu","点菜|diǎn cài|to order food","辣|là|spicy","不要|bú yào|don't want","买单|mǎidān|the bill","打包|dǎbāo|to take away"],["服务员，请给我菜单。|Fúwùyuán, qǐng gěi wǒ càidān.|Waiter, the menu please.","不要太辣。|Bú yào tài là.|Not too spicy.","我要这个和一杯茶。|Wǒ yào zhège hé yì bēi chá.|I'll have this and a cup of tea.","买单！|Mǎidān!|The bill, please!"],"Role-play a full order from start to finish, using measure words from day 21."],
+["Work and tech","Talking about your job.",["工作|gōngzuò|work, to work","上班|shàngbān|to go to work","下班|xiàbān|to finish work","开会|kāihuì|to have a meeting","程序员|chéngxùyuán|programmer","电脑|diànnǎo|computer","手机|shǒujī|mobile phone","应用|yìngyòng|app","银行|yínháng|bank"],["我是程序员。|Wǒ shì chéngxùyuán.|I'm a programmer.","我在一家金融科技公司工作。|Wǒ zài yì jiā jīnróng kējì gōngsī gōngzuò.|I work at a fintech company.","我开发手机银行应用。|Wǒ kāifā shǒujī yínháng yìngyòng.|I develop mobile banking apps.","我今天开了三个会。|Wǒ jīntiān kāile sān ge huì.|I had three meetings today."],"Describe your work day: when you start, what you do, when you finish."],
+["Health","Saying you feel unwell.",["头|tóu|head","疼|téng|to hurt","舒服|shūfu|comfortable","感冒|gǎnmào|a cold","医生|yīshēng|doctor","医院|yīyuàn|hospital","药|yào|medicine"],["我头疼。|Wǒ tóu téng.|I have a headache.","我不舒服。|Wǒ bù shūfu.|I don't feel well.","我感冒了。|Wǒ gǎnmào le.|I've caught a cold.","医院在哪儿？|Yīyuàn zài nǎr?|Where is the hospital?"],"Compare 药 yào (medicine) and 要 yào (want): same sound, different words. Practise the 4 sentences until fluent."],
+["Comparing","比 and 最.",["比|bǐ|than","更|gèng|even more","最|zuì|most","一样|yíyàng|the same","高|gāo|tall","难|nán|difficult","容易|róngyì|easy"],["他比我高。|Tā bǐ wǒ gāo.|He's taller than me.","今天比昨天冷。|Jīntiān bǐ zuótiān lěng.|Today is colder than yesterday.","这个最好。|Zhège zuì hǎo.|This one is the best.","中文不太难！|Zhōngwén bú tài nán!|Chinese isn't too hard!"],"Compare yourself with 3 family members using 比."],
+["Linking ideas","because, so, but, or, if.",["因为|yīnwèi|because","所以|suǒyǐ|so","但是|dànshì|but","和|hé|and (nouns)","还是|háishi|or (in questions)","或者|huòzhě|or (statements)","如果|rúguǒ|if"],["因为下雨，所以我不去。|Yīnwèi xià yǔ, suǒyǐ wǒ bú qù.|Because it's raining, I'm not going.","你喝茶还是咖啡？|Nǐ hē chá háishi kāfēi?|Tea or coffee?","中文很难，但是很有意思。|Zhōngwén hěn nán, dànshì hěn yǒu yìsi.|Chinese is hard but interesting.","如果你有时间，就来吧。|Rúguǒ nǐ yǒu shíjiān, jiù lái ba.|If you have time, come over."],"Join two of your day-22 sentences with 因为…所以… or 但是."],
+["Final speech","Put it all together in a 1-minute talk.",["大家|dàjiā|everyone","住|zhù|to live","达卡|Dákǎ|Dhaka","学|xué|to learn","天|tiān|day","有意思|yǒu yìsi|interesting","加油|jiāyóu|keep going!"],["大家好！|Dàjiā hǎo!|Hello, everyone!","我叫Sakib，我是孟加拉人。|Wǒ jiào Sakib, wǒ shì Mèngjiālā rén.|I'm Sakib, I'm Bangladeshi.","我住在达卡。|Wǒ zhù zài Dákǎ.|I live in Dhaka.","我是程序员，我喜欢我的工作。|Wǒ shì chéngxùyuán, wǒ xǐhuan wǒ de gōngzuò.|I'm a programmer and I like my job.","我学了三十天中文。|Wǒ xuéle sānshí tiān Zhōngwén.|I've studied Chinese for 30 days.","中文很难，但是很有意思。加油！|Zhōngwén hěn nán, dànshì hěn yǒu yìsi. Jiāyóu!|Chinese is hard but fun. Keep going!"],"Record the full speech without looking, then compare it with Day 9's recording. That's your progress."]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gt0=h=>`<a class="gt" href="https://translate.google.com/?sl=zh-CN&tl=en&text=${encodeURIComponent(h)}&op=translate" target="_blank" rel="noopener">listen ↗</a>`;
+const gt=h=>gt0(h.replace('Sakib','萨奇布'));
+let rate='n',MAP=null;const bufs={};
+const st=document.getElementById('vstat');
+const AC=window.AudioContext||window.webkitAudioContext;const ctx=AC?new AC():null;
+function fail(){st.innerHTML='Audio could not load here. Use the <b>listen ↗</b> links.';document.body.classList.add('novoice')}
+if(!ctx)fail();
+fetch('a/map.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{MAP=m;st.innerHTML='Audio ready: <b>tap any Chinese word</b>';buf('s0','n').catch(()=>{})}).catch(fail);
+function buf(g,t){const k=g+'-'+t;if(!bufs[k])bufs[k]=fetch('a/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no)));bufs[k].catch(()=>{delete bufs[k]});return bufs[k]}
+let srcs=[],tms=[];
+function stop(){srcs.forEach(x=>{try{x.stop()}catch(e){}});srcs=[];tms.forEach(clearTimeout);tms=[];document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
+async function say(list,els,g){
+ if(!ctx)return;ctx.resume();stop();if(!MAP)return;
+ const t0=rate,i0=t0==='n'?0:2;let b;
+ try{b=await buf(g,t0)}catch(e){fail();return}
+ let t=ctx.currentTime+0.05;
+ list.forEach((s,i)=>{const m=MAP[g]&&MAP[g][s];if(!m)return;
+  const o=Math.max(0,m[i0]-0.03),d=m[i0+1]+0.1,x=ctx.createBufferSource();
+  x.buffer=b;x.connect(ctx.destination);x.start(t,o,d);srcs.push(x);
+  const el=els&&els[i];if(el){const w=(t-ctx.currentTime)*1000;tms.push(setTimeout(()=>el.classList.add('on'),w),setTimeout(()=>el.classList.remove('on'),w+d*1000))}
+  t+=d+(list.length>1?0.7:0)});
+}
+const grp=el=>el.closest('#day')?'d'+day:'s0';
+const sS=document.getElementById('spSlow'),sN=document.getElementById('spNorm');
+sS.onclick=()=>{rate='s';sS.setAttribute('aria-pressed','true');sN.setAttribute('aria-pressed','false')};
+sN.onclick=()=>{rate='n';sN.setAttribute('aria-pressed','true');sS.setAttribute('aria-pressed','false')};
+
+const grid='<g stroke="currentColor" opacity=".15">'+[20,39,58,77,96].map(y=>`<line x1="0" x2="200" y1="${y}" y2="${y}"/>`).join('')+'</g>';
+document.getElementById('tones').innerHTML=TONES.map((t,i)=>`<button class="tone" data-say="${t[0]}" aria-label="Play ${t[1]}, ${t[2]}"><svg viewBox="0 0 200 110" preserveAspectRatio="none" style="color:var(--ink)">${grid}<path d="${t[4]}" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="big"><span class="hz" lang="zh">${t[0]}</span><small>${t[1]}</small></span><span class="k">${t[2]}</span><span class="d">${t[3]}</span></button>`).join('');
+
+document.querySelector('#initT tbody').innerHTML=INIT.map(r=>`<tr><td class="l">${r[0]}</td><td><button class="pb" data-say="${r[1].replace(/ /g,'，')}"><span class="hz" lang="zh">${r[1]}</span><i>${r[2]}</i></button>${gt(r[1].replace(/ /g,''))}</td><td>${r[3]}</td></tr>`).join('');
+document.getElementById('finals').innerHTML=FIN.map(f=>`<button class="pb" data-say="${f[0]}"><span class="hz" lang="zh">${f[0]}</span><i>${f[1]} · ${f[2]}</i></button>`).join('');
+const ex=s=>{const [h,p]=s.split('|');return `<button class="pb" data-say="${h}"><span class="hz" lang="zh">${h}</span><i>${p}</i></button>`};
+document.getElementById('rules').innerHTML=RULES.map(r=>`<div class="rule"><b>${r[0]}</b><p>${r[1]}</p>${ex(r[2])} ${ex(r[3])}</div>`).join('');
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say([b.dataset.say],[b],grp(b))});
+
+let done={};try{done=JSON.parse(localStorage.getItem('zh30')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('zh30',JSON.stringify(done))}catch(e){}};
+let day=1;
+function picker(){
+ let h='';for(let w=0;w<4;w++){const a=w*7+1,b=w===3?30:a+6;
+  h+=`<div class="wk">Week ${w+1}: ${["Sounds and numbers","Me, family, time, food","Getting around","Real conversations"][w]}</div><div class="picker">`;
+  for(let d=a;d<=b;d++)h+=`<button class="chip${done[d]?' done':''}" data-d="${d}" aria-current="${d===day}" aria-label="Day ${d}${done[d]?' (done)':''}">${d}</button>`;
+  h+='</div>'}
+ document.getElementById('picker').innerHTML=h;
+ const n=Object.keys(done).filter(k=>done[k]).length;
+ document.getElementById('pfill').style.width=(n/30*100)+'%';
+ document.getElementById('ptxt').textContent=n+' of 30 days done';
+}
+function show(d,scroll){
+ day=Math.min(30,Math.max(1,d));const x=D[day-1];
+ const W=x[2].map(s=>s.split('|')),S=x[3].map(s=>s.split('|'));
+ document.getElementById('day').innerHTML=`<div class="dh"><div><div class="n">Day ${day} of 30</div><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p></div>
+ <div class="acts"><button class="btn" id="pall">▶ Play all</button><button class="btn o" id="mark">${done[day]?'✓ Done':'Mark done'}</button></div></div>
+ <div class="words">${W.map(w=>`<div><button class="w" data-say="${w[0]}"><span class="hz" lang="zh">${w[0]}</span><span class="py">${w[1]}</span><span class="en">${esc(w[2])}</span></button>${gt(w[0])}</div>`).join('')}</div>
+ <h3>Key sentences</h3><div class="sens">${S.map(s=>`<div><button class="sen" data-say="${s[0]}"><span class="hz" lang="zh">${s[0]}</span><span class="py">${s[1]}</span><span class="en">${esc(s[2])}</span></button>${gt(s[0])}</div>`).join('')}</div>
+ <div class="task"><b>Practice:</b> ${esc(x[4])}</div>
+ <div class="nav"><button class="btn o" id="prev" ${day===1?'disabled':''}>← Day ${day-1||1}</button><button class="btn o" id="next" ${day===30?'disabled':''}>Day ${Math.min(30,day+1)} →</button></div>`;
+ document.getElementById('pall').onclick=()=>{const els=[...document.querySelectorAll('#day .w, #day .sen')];say(els.map(e=>e.dataset.say),els,'d'+day)};
+ document.getElementById('mark').onclick=()=>{done[day]=!done[day];save();show(day)};
+ document.getElementById('prev').onclick=()=>go(day-1);
+ document.getElementById('next').onclick=()=>go(day+1);
+ picker();
+ if(MAP&&ctx)buf('d'+day,rate).catch(()=>{});
+ if(scroll)document.getElementById('course').scrollIntoView({behavior:'smooth'});
+}
+function go(d){location.hash='day-'+Math.min(30,Math.max(1,d))}
+document.getElementById('picker').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)go(+c.dataset.d)});
+function route(scroll){const m=/^#day-(\d+)$/.exec(location.hash);if(m)show(+m[1],scroll);else{let f=1;while(done[f]&&f<30)f++;show(f,false)}}
+addEventListener('hashchange',()=>route(true));
+route(false);
+}
+</script>
+</body>
+</html>
